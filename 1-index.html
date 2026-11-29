@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="mr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>सावळी ग्रामपंचायत</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f5e4d">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+
+<style>
+html,body{margin:0;height:100%;background:#0f5e4d;overflow:hidden}
+#f{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;padding-top:env(safe-area-inset-top)}
+#sp{position:fixed;inset:0;background:#0f5e4d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,"Noto Sans Devanagari",sans-serif;transition:opacity .4s}
+#sp img{width:96px;height:96px;border-radius:22px}#sp h1{font-size:22px;margin:14px 0 4px}#sp p{margin:0;color:#f4b400;font-size:14px}
+#bar{position:fixed;left:0;right:0;bottom:0;display:none;background:#fff;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+</style></head><body>
+<iframe id="f" title="सावळी ग्रामपंचायत" allow="clipboard-write; fullscreen"></iframe>
+<div id="sp"><div style="font-size:64px;line-height:96px;width:96px;height:96px;border-radius:22px;background:#fff1;text-align:center">सा</div><h1>सावळी ग्रामपंचायत</h1><p>ता. बुलढाणा, जि. बुलढाणा</p></div>
+<script>
+/* Portal addresses. Change here only. */
+var PORTAL="https://script.google.com/macros/s/AKfycbw6-N4go7WxlyfcQAHOugAR99U9QglWS2cl67muKDFE9_DvXkzJJIht12gnSCVvuxiG/exec";
+var ASSK="https://script.google.com/macros/s/AKfycbxAV3mDz-vP6tZwmhaW0sHK5cU8NVTDhmd640bb_KZpJUMuHL8HyRkL73xRRgZRfGKBCw/exec";
+var go=new URLSearchParams(location.search).get("go");
+var f=document.getElementById("f");
+f.src=(go==="assk")?ASSK:PORTAL;
+f.addEventListener("load",function(){setTimeout(function(){var s=document.getElementById("sp");s.style.opacity=0;setTimeout(function(){s.style.display="none"},420)},600)});
+setTimeout(function(){var s=document.getElementById("sp");if(s)s.style.display="none"},9000);
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script></body></html>
