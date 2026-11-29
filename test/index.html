@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="mr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>सावळी (TEST)</title>
+<link rel="manifest" href="../app.webmanifest">
+<meta name="theme-color" content="#0f5e4d"><link rel="apple-touch-icon" href="../tp-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+
+<style>
+html,body{margin:0;height:100%;background:#0f5e4d;overflow:hidden}
+#f{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;padding-top:env(safe-area-inset-top)}
+#sp{position:fixed;inset:0;background:#0f5e4d url(../splash-poster.jpg) center/cover no-repeat;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,"Noto Sans Devanagari",sans-serif;transition:opacity .5s;overflow:hidden}
+#sv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#sp .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,50,34,.55),rgba(6,50,34,.35) 45%,rgba(6,50,34,.75))}
+#sp .c{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px}
+#sp img.lg{width:132px;height:132px;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}#sp h1{font-size:25px;margin:16px 0 4px;text-shadow:0 2px 10px rgba(0,0,0,.7)}#sp p{margin:0;color:#ffd44d;font-size:15px;font-weight:600;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+#bar{position:fixed;left:0;right:0;bottom:0;display:none;background:#fff;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+</style></head><body>
+<iframe id="f" title="सावळी ग्रामपंचायत" allow="clipboard-write; fullscreen"></iframe>
+<div id="sp"><video id="sv" muted loop autoplay playsinline preload="auto" poster="../splash-poster.jpg"><source src="../splash.mp4" type="video/mp4"></video><div class="ov"></div><div class="c"><img class="lg" alt="" src="../tp-512.png"><h1>सावळी ग्रामपंचायत</h1><p>ता. बुलढाणा, जि. बुलढाणा</p></div></div>
+<script>
+/* Portal addresses. Change here only. */
+var PORTAL="https://script.google.com/macros/s/AKfycbzxTjaKFOEwMbn3Lo2JX3XS2ouMuxKe4RB9hiXbGOcNV01zns7WYFyAB7tf4STuuJNXHQ/exec";
+var ASSK="https://script.google.com/macros/s/AKfycbxAV3mDz-vP6tZwmhaW0sHK5cU8NVTDhmd640bb_KZpJUMuHL8HyRkL73xRRgZRfGKBCw/exec";
+var go=new URLSearchParams(location.search).get("go");
+var f=document.getElementById("f");
+f.src=(go==="assk")?ASSK:PORTAL+"?app=1";
+f.addEventListener("load",function(){setTimeout(function(){var s=document.getElementById("sp");s.style.opacity=0;setTimeout(function(){s.style.display="none";var v=document.getElementById("sv");if(v)v.pause()},520)},2500)});
+setTimeout(function(){var s=document.getElementById("sp");if(s)s.style.display="none"},9000);
+
+/* Push alerts: the portal bell asks the app (postMessage); Firebase loads only when the user taps. */
+var FB={apiKey:"AIzaSyASC9feUWU1Ax137ErD7f5J3-8zBCbi3cQ",authDomain:"sawali-gp-app.firebaseapp.com",projectId:"sawali-gp-app",messagingSenderId:"898250876307",appId:"1:898250876307:web:646819eaf683b51cefb466"};
+var VAPID="BDc3nskgBOQE_IOtOD5bb3HdeCccUlpxWnPqW7Tl8XIp4bFTu5bXssOqHwN8wi5lwV5-B3xCxxVhH_wnF1Ts0Xg";
+function loadJs(u){return new Promise(function(a,b){var e=document.createElement("script");e.src=u;e.onload=a;e.onerror=b;document.head.appendChild(e)})}
+function pushState(){if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window))return "na";if(Notification.permission==="denied")return "denied";return (Notification.permission==="granted"&&localStorage.getItem("gpPushTok"))?"on":"off"}
+function pushEnable(){
+  return Notification.requestPermission().then(function(p){
+    if(p!=="granted")return p==="denied"?"denied":"off";
+    return Promise.all([loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"),loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js")]).then(function(){
+      if(!firebase.apps.length)firebase.initializeApp(FB);
+      return navigator.serviceWorker.ready.then(function(reg){return firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg})});
+    }).then(function(t){
+      if(!t)return "err";
+      localStorage.setItem("gpPushTok",t);
+      return fetch(PORTAL+"?regtok="+encodeURIComponent(t)).then(function(r){return r.text()}).then(function(x){return x==="ok"?"on":"err"}).catch(function(){return fetch(PORTAL+"?regtok="+encodeURIComponent(t),{mode:"no-cors"}).then(function(){return "on"}).catch(function(){return "err"})});
+    });
+  }).catch(function(){return "err"});
+}
+window.addEventListener("message",function(e){var d=e.data;if(!d||!d.gpPush||!e.source)return;
+  function rep(st){try{e.source.postMessage({gpPushState:st},"*")}catch(x){}}
+  if(d.gpPush==="status")rep(pushState());
+  else if(d.gpPush==="enable")pushEnable().then(rep);
+});
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script></body></html>
