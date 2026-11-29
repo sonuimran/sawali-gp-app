@@ -1,0 +1,66 @@
+{
+ "name": "सावळी ग्रामपंचायत",
+ "short_name": "सावळी GP",
+ "description": "ग्रामपंचायत सावळी: नागरिक सेवा, अर्ज, स्थिती आणि अधिकारी डॅशबोर्ड (चाचणी आवृत्ती)",
+ "lang": "mr",
+ "dir": "ltr",
+ "start_url": "./?src=app",
+ "scope": "./",
+ "id": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0f5e4d",
+ "theme_color": "#0f5e4d",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "अर्ज / स्थिती",
+   "short_name": "अर्ज",
+   "url": "./?go=assk",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "अधिकारी लॉगिन",
+   "short_name": "अधिकारी",
+   "url": "./?go=portal",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ]
+}
