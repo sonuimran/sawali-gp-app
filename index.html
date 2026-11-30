@@ -24,8 +24,32 @@ var PORTAL="https://script.google.com/macros/s/AKfycbw6-N4go7WxlyfcQAHOugAR99U9Q
 var ASSK="https://script.google.com/macros/s/AKfycbxAV3mDz-vP6tZwmhaW0sHK5cU8NVTDhmd640bb_KZpJUMuHL8HyRkL73xRRgZRfGKBCw/exec";
 var go=new URLSearchParams(location.search).get("go");
 var f=document.getElementById("f");
-f.src=(go==="assk")?ASSK:PORTAL;
+f.src=(go==="assk")?ASSK:PORTAL+"?app=1";
 f.addEventListener("load",function(){setTimeout(function(){var s=document.getElementById("sp");s.style.opacity=0;setTimeout(function(){s.style.display="none";var v=document.getElementById("sv");if(v)v.pause()},520)},2500)});
 setTimeout(function(){var s=document.getElementById("sp");if(s)s.style.display="none"},9000);
+
+/* Push alerts: the portal bell asks the app (postMessage); Firebase loads only when the user taps. */
+var FB={apiKey:"AIzaSyASC9feUWU1Ax137ErD7f5J3-8zBCbi3cQ",authDomain:"sawali-gp-app.firebaseapp.com",projectId:"sawali-gp-app",messagingSenderId:"898250876307",appId:"1:898250876307:web:646819eaf683b51cefb466"};
+var VAPID="BDc3nskgBOQE_IOtOD5bb3HdeCccUlpxWnPqW7Tl8XIp4bFTu5bXssOqHwN8wi5lwV5-B3xCxxVhH_wnF1Ts0Xg";
+function loadJs(u){return new Promise(function(a,b){var e=document.createElement("script");e.src=u;e.onload=a;e.onerror=b;document.head.appendChild(e)})}
+function pushState(){if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window))return "na";if(Notification.permission==="denied")return "denied";return (Notification.permission==="granted"&&localStorage.getItem("gpPushTok"))?"on":"off"}
+function pushEnable(){
+  return Notification.requestPermission().then(function(p){
+    if(p!=="granted")return p==="denied"?"denied":"off";
+    return Promise.all([loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"),loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js")]).then(function(){
+      if(!firebase.apps.length)firebase.initializeApp(FB);
+      return navigator.serviceWorker.ready.then(function(reg){return firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg})});
+    }).then(function(t){
+      if(!t)return "err";
+      localStorage.setItem("gpPushTok",t);
+      return fetch(PORTAL+"?regtok="+encodeURIComponent(t)).then(function(r){return r.text()}).then(function(x){return x==="ok"?"on":"err"}).catch(function(){return fetch(PORTAL+"?regtok="+encodeURIComponent(t),{mode:"no-cors"}).then(function(){return "on"}).catch(function(){return "err"})});
+    });
+  }).catch(function(){return "err"});
+}
+window.addEventListener("message",function(e){var d=e.data;if(!d||!d.gpPush||!e.source)return;
+  function rep(st){try{e.source.postMessage({gpPushState:st},"*")}catch(x){}}
+  if(d.gpPush==="status")rep(pushState());
+  else if(d.gpPush==="enable")pushEnable().then(rep);
+});
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script></body></html>
