@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="mr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>सावळी ॲप इन्स्टॉल करा</title>
+<link rel="manifest" href="app.webmanifest">
+<meta name="theme-color" content="#0f5e4d"><link rel="apple-touch-icon" href="tp-192.png">
+<style>
+html,body{margin:0;min-height:100%;background:linear-gradient(160deg,#0f5e4d,#0b3d6b);color:#fff;font-family:system-ui,"Noto Sans Devanagari","Mangal",sans-serif}
+.w{max-width:440px;margin:0 auto;padding:34px 20px 40px;text-align:center}
+img.lg{width:104px;height:104px;border-radius:24px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+h1{font-size:23px;margin:16px 0 4px}p.s{margin:0 0 20px;color:#ffd44d;font-weight:600}
+button.ib{width:100%;border:0;border-radius:16px;padding:16px;font-size:19px;font-weight:700;color:#07302a;background:linear-gradient(135deg,#ffd44d,#ff9f43);box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}
+button.ib[disabled]{opacity:.55}
+.c{margin-top:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px 14px;text-align:left;font-size:15.5px;line-height:1.6}
+.c b{color:#ffd44d}.ok{background:rgba(16,185,129,.25)}
+a.o{display:inline-block;margin-top:18px;color:#fff;font-weight:600}
+[hidden]{display:none!important}
+</style></head><body><div class="w">
+<img class="lg" src="tp-192.png" alt="सावळी">
+<h1>सावळी ग्रामपंचायत ॲप</h1><p class="s">मोबाईलवर ॲप म्हणून वापरा</p>
+<button class="ib" id="ib" disabled>📲 ॲप इन्स्टॉल करा</button>
+<div class="c ok" id="done" hidden>✅ ॲप इन्स्टॉल झाले आहे. होम स्क्रीनवरील "सावळी GP" आयकॉन उघडा.</div>
+<div class="c" id="ios" hidden><b>iPhone / iPad:</b> Safari मध्ये हे पान उघडा, खालील शेअर बटण (⬆️) दाबा, मग <b>"होम स्क्रीनवर जोडा"</b> निवडा.</div>
+<div class="c" id="man" hidden><b>Android:</b> Chrome मध्ये वरील तीन ठिपके (⋮) दाबा, मग <b>"ॲप इन्स्टॉल करा"</b> किंवा <b>"होम स्क्रीनवर जोडा"</b> निवडा. (दुसऱ्या ब्राउझरमध्ये उघडले असल्यास हे पान Chrome मध्ये उघडा.)</div>
+<a class="o" href="">पोर्टल उघडा →</a>
+</div>
+<script>
+var ev=null,ib=document.getElementById("ib"),ua=navigator.userAgent||"";
+var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var sa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+function show(id){document.getElementById(id).hidden=false}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{scope:""}).catch(function(){});
+if(sa){ib.hidden=true;show("done")}
+else if(ios){ib.hidden=true;show("ios")}
+else{
+ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;ib.disabled=false});
+ window.addEventListener("appinstalled",function(){ib.hidden=true;document.getElementById("man").hidden=true;show("done")});
+ ib.addEventListener("click",function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(){ev=null;ib.disabled=true})});
+ setTimeout(function(){if(!ev&&!ib.hidden){show("man")}},2500);
+}
+</script></body></html>
